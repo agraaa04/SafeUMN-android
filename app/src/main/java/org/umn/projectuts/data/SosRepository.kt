@@ -11,7 +11,6 @@ class SosRepository {
 
     private val client = SupabaseConfig.client
 
-    /** Simpan sinyal SOS baru ke tbl_sos_alerts dan kembalikan sos_id-nya. */
     suspend fun sendSos(latitude: Double, longitude: Double): Int =
         client.from("tbl_sos_alerts")
             .insert(SosInsert(UserSession.requireUserId(), latitude, longitude)) {
@@ -20,7 +19,6 @@ class SosRepository {
             .decodeSingle<SosRow>()
             .sosId
 
-    /** Ubah status SOS menjadi DIBATALKAN. */
     suspend fun cancelSos(sosId: Int) {
         client.from("tbl_sos_alerts").update(
             SosCancel(status = "DIBATALKAN", cancelledAt = OffsetDateTime.now().toString())

@@ -16,7 +16,6 @@ class ReportRepository {
 
     private val client = SupabaseConfig.client
 
-    /** Ambil laporan milik user yang sedang login dari view v_reports, terbaru di atas. */
     suspend fun getReports(): List<Report> =
         client.from("v_reports")
             .select {
@@ -26,7 +25,6 @@ class ReportRepository {
             .decodeList<ReportRow>()
             .map { it.toReport() }
 
-    /** Simpan laporan baru ke tbl_reports. Status otomatis DIPROSES dari database. */
     suspend fun createReport(
         category: ReportCategory,
         title: String,
@@ -70,7 +68,6 @@ class ReportRepository {
         )
     }
 
-    /** Ambil URL publik semua foto bukti milik laporan (kode "RPT-0013" -> report_id 13). */
     suspend fun getEvidenceUrls(reportCode: String): List<String> {
         val reportId = reportCode.substringAfter("RPT-").toIntOrNull() ?: return emptyList()
         val bucket = client.storage.from(SupabaseConfig.EVIDENCE_BUCKET)
@@ -83,10 +80,6 @@ class ReportRepository {
             .map { bucket.publicUrl(it.imagePath) }
     }
 
-    /**
-     * Unggah setiap foto ke bucket report-evidence (folder report-<id>/),
-     * lalu catat path-nya di tbl_report_evidence. Mengembalikan jumlah foto yang berhasil.
-     */
     private suspend fun uploadEvidence(reportId: Int, evidence: List<EvidenceItem>): Int {
         val bucket = client.storage.from(SupabaseConfig.EVIDENCE_BUCKET)
         var uploaded = 0

@@ -4,7 +4,6 @@ import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.providers.builtin.Email
 import org.umn.projectuts.data.remote.SupabaseConfig
 
-/** Login & logout memakai Supabase Auth (Authentication -> Users di dashboard). */
 class AuthRepository {
 
     private val auth = SupabaseConfig.client.auth

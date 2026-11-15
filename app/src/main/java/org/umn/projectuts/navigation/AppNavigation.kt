@@ -45,9 +45,6 @@ import org.umn.projectuts.viewmodel.SosViewModel
 
 private fun navigateToTab(navController: NavHostController, tab: BottomTab) {
     if (tab == BottomTab.HOME) {
-        // Kembali ke Home yang sudah ada di back stack.
-        // Tidak memakai saveState/restoreState di sini, karena state yang tersimpan
-        // atas nama Home berisi tab sebelumnya (mis. Inbox) dan akan memunculkannya lagi.
         val returned = navController.popBackStack(Routes.HOME, inclusive = false)
         if (!returned) {
             navController.navigate(Routes.HOME) { launchSingleTop = true }
@@ -101,8 +98,6 @@ fun SafeUmnApp() {
             }
             composable(Routes.LOGIN) {
                 LoginScreen(vm = loginVm) { email ->
-                    // Login Supabase Auth berhasil -> ambil profil dari tbl_users,
-                    // lalu muat laporan milik user tersebut
                     profileVm.loadCurrentUser(
                         onLoaded = {
                             reportsVm.refresh()

@@ -11,7 +11,6 @@ class InboxRepository {
 
     private val client = SupabaseConfig.client
 
-    /** Pengumuman yang sedang tayang (RLS hanya mengizinkan is_published = true). */
     suspend fun getAnnouncements(): List<Announcement> =
         client.from("tbl_announcements")
             .select {
@@ -29,7 +28,6 @@ class InboxRepository {
                 )
             }
 
-    /** Alert yang masih aktif (RLS hanya mengizinkan is_active = true), terbaru di atas. */
     suspend fun getAlerts(): List<AlertItem> =
         client.from("tbl_alerts")
             .select {

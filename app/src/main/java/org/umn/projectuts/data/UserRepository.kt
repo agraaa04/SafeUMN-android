@@ -11,11 +11,6 @@ class UserRepository {
 
     private val client = SupabaseConfig.client
 
-    /**
-     * Ambil profil akun yang sedang login dari tbl_users.
-     * RLS hanya mengembalikan baris dengan auth_id = akun yang login,
-     * jadi hasilnya null kalau akun belum terdaftar di tbl_users.
-     */
     suspend fun getCurrentUser(): UserRow? {
         val authId = client.auth.currentUserOrNull()?.id ?: return null
         return client.from("tbl_users")
