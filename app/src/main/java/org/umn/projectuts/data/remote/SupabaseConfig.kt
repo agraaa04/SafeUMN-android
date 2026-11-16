@@ -10,7 +10,6 @@ import org.umn.projectuts.BuildConfig
 
 object SupabaseConfig {
 
-    // Bucket foto bukti laporan di Supabase Storage
     const val EVIDENCE_BUCKET = "report-evidence"
 
     val client = createSupabaseClient(
