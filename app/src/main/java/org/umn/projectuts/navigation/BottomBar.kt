@@ -28,7 +28,8 @@ enum class BottomTab(
 
 fun tabForRoute(route: String?): BottomTab? = when {
     route == null -> null
-    route == Routes.SPLASH || route == Routes.LOGIN || route == Routes.REPORT_CAMERA -> null
+    route == Routes.SPLASH || route == Routes.LOGIN || route == Routes.REGISTER ||
+        route == Routes.REPORT_CAMERA -> null
     route.startsWith("inbox") || route.startsWith("announcement") -> BottomTab.INBOX
     route == Routes.PROFILE || route == Routes.ACCOUNT || route == Routes.NOTIF_SETTINGS ||
         route == Routes.HELP || route == Routes.TERMS -> BottomTab.PROFILE

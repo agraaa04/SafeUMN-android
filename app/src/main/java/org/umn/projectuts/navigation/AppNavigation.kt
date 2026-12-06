@@ -24,6 +24,7 @@ import org.umn.projectuts.ui.screens.HistoryScreen
 import org.umn.projectuts.ui.screens.HomeScreen
 import org.umn.projectuts.ui.screens.InboxScreen
 import org.umn.projectuts.ui.screens.LoginScreen
+import org.umn.projectuts.ui.screens.RegisterScreen
 import org.umn.projectuts.ui.screens.NotifSettingsScreen
 import org.umn.projectuts.ui.screens.ProfileScreen
 import org.umn.projectuts.ui.screens.ReportCameraScreen
@@ -37,6 +38,7 @@ import org.umn.projectuts.ui.screens.SplashScreen
 import org.umn.projectuts.ui.screens.StatusScreen
 import org.umn.projectuts.ui.screens.TermsScreen
 import org.umn.projectuts.viewmodel.LoginViewModel
+import org.umn.projectuts.viewmodel.RegisterViewModel
 import org.umn.projectuts.viewmodel.InboxViewModel
 import org.umn.projectuts.viewmodel.ProfileViewModel
 import org.umn.projectuts.viewmodel.ReportFlowViewModel
@@ -63,6 +65,7 @@ fun SafeUmnApp() {
     val navController = rememberNavController()
 
     val loginVm: LoginViewModel = viewModel()
+    val registerVm: RegisterViewModel = viewModel()
     val profileVm: ProfileViewModel = viewModel()
     val reportsVm: ReportsViewModel = viewModel()
     val flowVm: ReportFlowViewModel = viewModel()
@@ -97,7 +100,13 @@ fun SafeUmnApp() {
                 }
             }
             composable(Routes.LOGIN) {
-                LoginScreen(vm = loginVm) { email ->
+                LoginScreen(
+                    vm = loginVm,
+                    onSignUp = {
+                        registerVm.reset()
+                        navController.navigate(Routes.REGISTER) { launchSingleTop = true }
+                    }
+                ) { email ->
                     profileVm.loadCurrentUser(
                         onLoaded = {
                             reportsVm.refresh()
@@ -108,6 +117,17 @@ fun SafeUmnApp() {
                         onError = { message -> loginVm.showError(message) }
                     )
                 }
+            }
+
+            composable(Routes.REGISTER) {
+                RegisterScreen(
+                    vm = registerVm,
+                    onBackToLogin = { navController.popBackStack() },
+                    onRegistered = { email, message ->
+                        loginVm.onRegistered(email, message)
+                        navController.popBackStack()
+                    }
+                )
             }
 
             // Home

@@ -16,14 +16,12 @@ import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
@@ -33,6 +31,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.umn.projectuts.R
 import org.umn.projectuts.ui.components.PrimaryActionButton
 import org.umn.projectuts.ui.components.SafeUmnWordmark
 import org.umn.projectuts.ui.theme.UmnBlue
@@ -40,12 +39,8 @@ import org.umn.projectuts.ui.theme.UmnNavy
 import org.umn.projectuts.viewmodel.LoginViewModel
 
 @Composable
-fun LoginScreen(vm: LoginViewModel, onLoggedIn: (String) -> Unit) {
+fun LoginScreen(vm: LoginViewModel, onSignUp: () -> Unit, onLoggedIn: (String) -> Unit) {
     val focus = LocalFocusManager.current
-    val context = LocalContext.current
-    val heroRes = remember {
-        context.resources.getIdentifier("login_bg", "drawable", context.packageName)
-    }
 
     Column(
         modifier = Modifier
@@ -60,14 +55,12 @@ fun LoginScreen(vm: LoginViewModel, onLoggedIn: (String) -> Unit) {
                 .height(280.dp)
                 .background(Brush.verticalGradient(listOf(UmnNavy, UmnBlue)))
         ) {
-            if (heroRes != 0) {
-                Image(
-                    painter = painterResource(heroRes),
-                    contentDescription = "Gedung Universitas Multimedia Nusantara",
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-            }
+            Image(
+                painter = painterResource(R.drawable.login_bg),
+                contentDescription = "Gedung Universitas Multimedia Nusantara",
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
             Box(
                 Modifier
                     .fillMaxSize()
@@ -106,6 +99,24 @@ fun LoginScreen(vm: LoginViewModel, onLoggedIn: (String) -> Unit) {
                 )
                 .padding(horizontal = 24.dp, vertical = 24.dp)
         ) {
+            if (vm.infoMessage != null) {
+                Card(
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 16.dp)
+                ) {
+                    Text(
+                        vm.infoMessage.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.padding(14.dp)
+                    )
+                }
+            }
+
             if (vm.authError != null) {
                 Card(
                     colors = CardDefaults.cardColors(
@@ -197,7 +208,22 @@ fun LoginScreen(vm: LoginViewModel, onLoggedIn: (String) -> Unit) {
                 loading = vm.isLoading
             )
 
-            Spacer(Modifier.height(20.dp))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+            ) {
+                Text(
+                    "Belum punya akun?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                TextButton(onClick = onSignUp, enabled = !vm.isLoading) {
+                    Text("Sign up", style = MaterialTheme.typography.titleSmall)
+                }
+            }
+
+            Spacer(Modifier.height(12.dp))
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 HorizontalDivider(Modifier.weight(1f))

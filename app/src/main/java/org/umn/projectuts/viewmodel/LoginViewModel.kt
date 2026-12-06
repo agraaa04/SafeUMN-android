@@ -27,6 +27,8 @@ class LoginViewModel : ViewModel() {
         private set
     var authError by mutableStateOf<String?>(null)
         private set
+    var infoMessage by mutableStateOf<String?>(null)
+        private set
 
     val emailError: String?
         get() = when {
@@ -46,6 +48,7 @@ class LoginViewModel : ViewModel() {
         if (isLoading) return
         submitted = true
         authError = null
+        infoMessage = null
         if (emailError != null || passwordError != null) return
         if (!Validators.isUmnAccount(email)) {
             authError = "Gunakan email UMN (@student.umn.ac.id atau @umn.ac.id)."
@@ -90,6 +93,13 @@ class LoginViewModel : ViewModel() {
         }
     }
 
+    /** Dipanggil setelah sign up berhasil: isi email otomatis dan tampilkan pesan sukses. */
+    fun onRegistered(registeredEmail: String, message: String) {
+        reset()
+        email = registeredEmail
+        infoMessage = message
+    }
+
     /** Menampilkan pesan error di layar login (mis. gagal terhubung ke Supabase). */
     fun showError(message: String) {
         authError = message
@@ -102,6 +112,7 @@ class LoginViewModel : ViewModel() {
         passwordVisible = false
         submitted = false
         authError = null
+        infoMessage = null
         isLoading = false
     }
 }
