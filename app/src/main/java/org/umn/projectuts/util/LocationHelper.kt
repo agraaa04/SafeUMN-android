@@ -16,26 +16,17 @@ import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
 import com.google.android.gms.tasks.CancellationTokenSource
 
-/** Koordinat GPS asli (sama seperti data class GPSLocation di Modul 9) */
 data class GPSLocation(
     val latitude: Double,
     val longitude: Double,
     val accuracy: Float
 )
 
-/** Hasil permintaan lokasi: berhasil (location) atau gagal (pesan error) */
 sealed class LocationResult {
     data class Success(val location: GPSLocation) : LocationResult()
     data class Error(val message: String) : LocationResult()
 }
 
-/**
- * Mengembalikan fungsi untuk mengambil lokasi terkini.
- * Alurnya sama seperti GPSScreen di Modul 9:
- * 1. Cek izin lokasi (ACCESS_FINE_LOCATION / ACCESS_COARSE_LOCATION).
- * 2. Kalau belum diizinkan, tampilkan dialog izin terlebih dahulu.
- * 3. Setelah diizinkan, ambil lokasi lewat Fused Location Provider.
- */
 @Composable
 fun rememberLocationRequester(onResult: (LocationResult) -> Unit): () -> Unit {
     val context = LocalContext.current
@@ -92,10 +83,8 @@ private fun getLocation(context: Context, onResult: (LocationResult) -> Unit) {
         return
     }
 
-    // Create Fused Location Client
     val fusedClient = LocationServices.getFusedLocationProviderClient(context)
 
-    // Izin presisi -> akurasi tinggi (GPS), izin perkiraan -> akurasi seimbang
     val priority = if (fineGranted) {
         Priority.PRIORITY_HIGH_ACCURACY
     } else {

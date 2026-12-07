@@ -19,13 +19,11 @@ object DateUtils {
     fun formatDate(dateTime: LocalDateTime): String =
         dateTime.format(DateTimeFormatter.ofPattern("d MMM yyyy", locale))
 
-    /** Timestamp Supabase ("2026-11-14T02:24:51.261586+00:00") -> waktu lokal HP */
     fun parseTimestamp(value: String): LocalDateTime =
         OffsetDateTime.parse(value)
             .atZoneSameInstant(ZoneId.systemDefault())
             .toLocalDateTime()
 
-    /** Contoh: "2 min ago", "3 hours ago", "Yesterday" */
     fun timeAgo(dateTime: LocalDateTime): String {
         val duration = Duration.between(dateTime, LocalDateTime.now())
         val minutes = duration.toMinutes()

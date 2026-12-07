@@ -11,10 +11,6 @@ import androidx.exifinterface.media.ExifInterface
 import java.io.File
 import kotlin.math.max
 
-/**
- * Decode foto dan sesuaikan rotasinya berdasarkan EXIF,
- * lalu pastikan tampil potret (sama seperti decodePortraitBitmap di Modul 9).
- */
 fun decodePortraitBitmap(photoFile: File): Bitmap? {
     val originalBitmap =
         BitmapFactory.decodeFile(photoFile.absolutePath)
@@ -28,7 +24,6 @@ fun decodePortraitBitmap(photoFile: File): Bitmap? {
 
         val matrix = Matrix()
 
-        // Apply EXIF orientation.
         when (orientation) {
             ExifInterface.ORIENTATION_ROTATE_90 -> {
                 matrix.postRotate(90f)
@@ -102,9 +97,6 @@ fun decodePortraitBitmap(photoFile: File): Bitmap? {
     }
 }
 
-/**
- * Decode foto sesuai EXIF tanpa memaksa potret (untuk foto dari galeri).
- */
 fun decodeRotatedBitmap(photoFile: File): Bitmap? {
     val originalBitmap = BitmapFactory.decodeFile(photoFile.absolutePath) ?: return null
     return try {
@@ -133,7 +125,6 @@ fun decodeRotatedBitmap(photoFile: File): Bitmap? {
     }
 }
 
-/** Salin gambar dari galeri (Uri) ke file sementara di cache aplikasi. */
 fun uriToFile(context: Context, uri: Uri): File {
     val file = File(context.cacheDir, "gallery_${System.currentTimeMillis()}.jpg")
     context.contentResolver.openInputStream(uri).use { input ->
@@ -143,10 +134,6 @@ fun uriToFile(context: Context, uri: Uri): File {
     return file
 }
 
-/**
- * Simpan bitmap sebagai JPEG siap unggah (sisi terpanjang maks. 1600 px,
- * kualitas 85) supaya ukurannya jauh di bawah batas bucket 5 MB.
- */
 fun saveEvidenceJpeg(context: Context, bitmap: Bitmap, prefix: String): File {
     val maxSide = 1600
     val longest = max(bitmap.width, bitmap.height)
@@ -169,7 +156,6 @@ fun saveEvidenceJpeg(context: Context, bitmap: Bitmap, prefix: String): File {
     return file
 }
 
-/** Thumbnail kecil untuk ditampilkan di daftar bukti. */
 fun loadThumbnail(file: File, targetSize: Int = 300): ImageBitmap? {
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFile(file.absolutePath, bounds)

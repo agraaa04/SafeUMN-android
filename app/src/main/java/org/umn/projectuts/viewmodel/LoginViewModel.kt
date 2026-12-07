@@ -6,6 +6,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.jan.supabase.auth.exception.AuthErrorCode
+import io.github.jan.supabase.auth.exception.AuthRestException
+import io.github.jan.supabase.exceptions.HttpRequestException
 import io.github.jan.supabase.exceptions.RestException
 import kotlinx.coroutines.launch
 import org.umn.projectuts.BuildConfig
@@ -79,10 +82,21 @@ class LoginViewModel : ViewModel() {
             try {
                 authRepository.signIn(loginEmail, loginPassword)
                 onSuccess(loginEmail)
+            } catch (e: AuthRestException) {
+                // Ditolak Supabase Auth: tampilkan alasan yang sesuai
+                Log.w(TAG, "Login ditolak Supabase Auth: ${e.errorCode}")
+                authError = when (e.errorCode) {
+                    AuthErrorCode.EmailNotConfirmed ->
+                        "Email belum dikonfirmasi. Buka link konfirmasi di email Anda, lalu login lagi."
+                    AuthErrorCode.OverRequestRateLimit ->
+                        "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
+                    else -> "Email atau password salah, atau akun belum terdaftar."
+                }
             } catch (e: RestException) {
-                // Ditolak Supabase Auth: password salah atau akun tidak terdaftar
-                Log.e(TAG, "Login ditolak Supabase Auth", e)
+                Log.w(TAG, "Login ditolak server: ${e::class.simpleName}")
                 authError = "Email atau password salah, atau akun belum terdaftar."
+            } catch (e: HttpRequestException) {
+                authError = "Tidak ada koneksi. Coba lagi."
             } catch (e: Exception) {
                 if (e is kotlin.coroutines.cancellation.CancellationException) throw e
                 Log.e(TAG, "Login gagal", e)
